@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ScoutMed AB — Scouting America AHMR Parts A &amp; B Prep</title>
+  <meta name="description" content="Populate, validate, and save Scouting America Annual Health and Medical Record (Form 680-001) Parts A &amp; B data locally with printable prep packet PDFs." />
+  <meta name="theme-color" content="#0c2340" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ScoutMed AB" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    :root {
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: #f4f6f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+    @media (min-width: 768px) {
+      body { padding-bottom: 24px; }
+    }
+    @media (max-width: 640px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+    .mobile-bottom-bar {
+      padding-bottom: calc(10px + var(--safe-bottom));
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-[#0c2340] text-white sticky top-0 z-30 shadow-md border-b border-blue-950">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img id="app-logo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAEAAQADASIAAhEBAxEB/8QAHQAAAgIDAQEBAAAAAAAAAAAAAAEHCAIFBgQJA//EAF4QAAEDAwEFAgUKEAgKCwAAAAEAAgMEBREGBxIhMUEIURNhcYGxFCIyQlJygpGU0hUWGCMzNzhic6Gis8HC0dMXQ1WTsrTi8CQlJzVFU2V0dYMmKERjZGZ2kqOk4f/EABoBAQACAwEAAAAAAAAAAAAAAAABAwIEBQb/xAA5EQACAgABCAgEBQQDAQAAAAAAAQIDEQQSITFBUXGxExRSYZGhwdEyM0KBInKy4fAFNFOSFSPCov/aAAwDAQACEQMRAD8Au4jgkUlkVmXBGQsUIDJCxTygGhY5QgMkLFCAyQscoQGSFihAZcELFCAyRwWKEA8hGQkhAZcEcFihAZI4LHKOKAyRwWOUIB5HcjhlJCAafDCxQgHkZTWKY5IBrFMpIATwknlAGEIzwQhAk0kISCfRJCAE0ZQmIApYTQgEnhCExAYSTQUAJJoQBhJPKMqAJNCFIEmhJEB4RhARlCAISTSQkEwkjqgGUkzzSQBhBQhAGEIyhACEJgZQCwmAtBqDW2mNMQSSXi7QQmMZezeBLffccN85Chu/dr3ZpapnRUdR6uc04+sb0v8AQbj8pVdKpPNji33JvkZ5jSxejjoLB4TVVj23NIb3CzVpH+7O+ej6tzR38jV/yZ3z1nhZ/jl4Mx/D2l4lqUKq47bei+tnuPyU/PWQ7beiOtouXyU/PU4Wf45eDH4e0vEtMhVbHba0L1tN0+SH56zHbZ0CT6613b5GfnqMLP8AHLwY/D2l4loUKvw7Vekzzt1d8nPzlkO1VpDrb7h5qY/PWr12vc/BlfS1dteJP+EKAR2qdG9aC4+am/trIdqjRXWhufyX+2o67Xufgx0tXbXiT3jxJ4UC/VUaI60V0+S/2029qfQpfh1JdQO/1J/bTrte5+DHS1dteJPBRhRRaO0Ts0uj2sfeW0TzwxWRvh/G4bv41JNuvVsu1Myot9ZDPHIMscxwcHeQjgfMVnDK6pPNxwffo5lkVnLGLxXc8eR7UwEysStpEDQkmgAlJPqgoQJMc0kwhIjzQg80IAQhCAEITCAxe5kcTpJXtYxgLnOccAAcyT3Kr+3PtQ0ulpZ9N6RxU3Ddw54JbuZ6vI4tHc0euPMlo5+7tSbaX6NsH0sWKdv0SqstJ57pHNxHUNyOHVxA5NKoRPPNU1MlRUSyTTSOL3ySO3nPcTkknqSrMkyV5W3KWitf/T2/Zeb7teN13QrBfE/L9zbal1bqLV1wdWaguc1W4nLYicRM96wcB6fGtLxQhehrrjXFQgsEtxzZScnjJ4sEYQhWGII4o5oUAEDmEiQBkkAd67iwbMb1X2pmoNQ1FNpbTmcm7XcmMSDuhj9nK49ABjxqm6+umOdY8P5s3mcK5TeEUb4DDU11N20HdqK3uvFokhv1l5i4W/Lwwd0jPZRnvyMeNctzGea8RGyM9MWc2yqdbwmsAQhCzwMBJoQgEt7pjWGpNHV4q9PXWejJOXwg70Uniew8D6fGtGmFEoqSwktBnCcoPOi8GXM2SbeKDWm5Zr2xlDeAOEe8SyYDmYyeJ8bDxHTIU2NLXNDmkFpGQRyK+X7rjPTVLJKGeSGaJweyeJ265jgcgtI5EHqrs9n/AGsHXmkjbrvKwXqhwyoA4CUH2MoHQOwcjo4HoQlNkqZKEnjF6u79uR3MkyrrCzZfEvP9+ZMxQme9LK6ZsjSKE0AsLLHBYpoAPNJMpIAQhPHBALmvBfbm2y6brbo7GYIi5oPIu5NHxkLYBRP2jr5LYtgt2qYHlkjo3kEd4Y7H5RaqrpNQebr1Li9CM60nJY6j557StW1OtNpd0vU07pYjK6GnJP8AFtJAPwjvO+EuUwgDdAb3cEL1FNUaa41x1JYHJsm5ycnrYJYygkBpceQGV3/8F01GyJ2oNZ6VsrpImTiGoq3SShj2hzTuNbniCsbsprpwz3r+/Imuqc8c1HApYJUgjTmy23N3rjru63Z45xWe2eDafhyn9C/SPVOz6z/5h2bx1srfY1Ooax1Tx7/BMwxU9cctFdcn9sP1YFnQJfFJLz5YnE2iy3e/1zaKx2usuNQTgR0kLpD58Dh5127dk01mY2o2gamtWmIyM+pC8Vda4dwhjJwffFea67T9aXGiNHHeBaqAjHqO0xto4gO7DME+cri310Ye5znmR7uJOcknxlHHKbPikoLu0vxeC8mRnVR1JyffoXlp8ySY9WaI0owN0FpMVVwZyvmog2olafdRwD1jPPkrXadpdQbYdvOmtOXy61lynuNdHFJJO8u8HFnfk3RyaAxjuAAUfS1srh63EbfFz+NWd7DOkDets971fURl0NitbmRyd09Rlg8/g2S/+5YSpqoi7EsZb3pfi+S0ExnOySi9W5ajh9PajuttdDdrHcKiglcM70D8Z443XDk4dMHK65+qNLaj9brDTnqerdzu1kAhkJ75IT6x/mwVFmirgGl9NJh3gKg8Dy3HE5/Hld/PZ6V2TGDE7xcR8S8rluTRhdKLWDW050bbK24LStz0o2btmxucZqNGaht2oG8/Uu96mq2+IxPxk+QrkblaLnZ6s0t2t1XQTDgWVMToz+Pn5l6pLZVxSB7W7+7xa6M8R+kLordtH1haqQUElyFwowMeo7rE2qjx3YeMjzFa3/bHU8fJ/wA+wbpnrTi+7SvB6fNnDEYPFGFIP0w6Du7v8f7P2Ucp51Ngq3U/n8E/LVkdO7MK9ubfre6Wpx/i7tbfCNHw4j+hT1jD4otefLEdXUvgmn98OeBHy8NVU5zFEffOHoUhz7L6u4wzfSxrLS148HC+d8UNU+KYsY0ucQxzc8AFGIwWAjkRlWwtjP4WYTpnXhnLWIHC7HZfq2bRm1S1XlsrmUxlFPVgHgYXkBx+CcOHvVyACCAWlveMKZwU4uL1MVWOuanHWj6lUswqKKOYEHebxx39V+pC4fZDeZL/ALG7DcpnF0ktHE5573bgB/GCu4W5k1jsqjJ6/Xaeknhjo1BhIpoWwjEQT6pJoAKSZSQAnyQhAHTioE7XJcOz9WAHmH+lintQJ2uvufqvyP8ASxV2/T+aP6kZQ28HyZ86zzSTPskL1hyDGT7C/wB6fQpE2s4/hBgI4H6EUH5hqjt/2J/vT6FIe1cj+ECHj/omg/MNWnZ/dV8Jf+S+HyZcV6kfPrSHFoj4jhxK/J1VM7kQ3yBfk8fXXeUr0UdMyqm8CZmwvJG69/sOeME9P7hXyszViyl4LSflFHPUztija+aR3Jo4krpKHSTnASXCbd/7qI8fO79i2scFs07bTI53rjwc8j18h7gP0LmrjqCurnOZG408B4bjDxPlK5fT3ZU8KdEd5Rnys+HQjd1j7LaKKaOnZTCp3CGN9m/J4DJ44V8exZowab7L7r/LGBU6iqpq4u6+BYPBRDyYY53w188LFpnUWq7jJbdM2O5XetbGZnU9vp3TyNYCAXlrQTgEjj4wrdaa259pvSeiLXpO1dnx7bdbaOOhhzZq/e3GNDQTh2MnGT4ypnkzhDNUsW9eLNvJYqttsq1pqpMOpHxZ9bPvM8+cj0FdoyS9UcfqinfUtp8nDvZMPm4r3Q7CtfQVratmidX7zX+EA+hknA5z7lbU0eotN3WCzX2zVdsllIkbDXQPhk3HHGQHY4ZB4+Irmf1G2u2xWV7tJzbdMscDwUWqRwjr4gM/xsQ9I/Yt+31PWQNkHg5o3Dg7mCtfX2Gjrg57GiCY+3YOB8oWghkuVhuBiDSQeJZzZIO8ftXNwT1GHE6l9tpHexa6P3p/avHU2xzYnPjnGGgkgjiU7Tem3l881MwNpYneCDycl7/bY8Q5Z6nyL21LsUcpJ9o70KJJxeDDSNrsod/06qR/sev/AKu5RMzjAz3o9ClLZI8u2gzjvs9f/V3KLo/sLPej0LCHzZcF6l8vkQ4v0GmOYSTHMK81y/XZ2P8A1frCCeVP+u9SoVFXZ1+5/sX4D9d6lUq7IvlLi+bPT7I8FyQZS6Jo6LcRAk8owkgGUkzzSQBlMBJZdFIBQD2uvuf6ryP9LFP2FAXa7+0BVeR/pYqrPp/NH9SM4beD5M+dh5lLKZ5lC9YcYxf9hf70+hSBtY47Qof+E0P5hqj9/wBif70+hd/tYP8AlDi/4VQ/mGrSt/uq+Ev/ACbEPkz4r1I6Ic6UtaCSXYAHU5XXst1FatMzNrQHCRn14jmT0aPIeXxrVacoxPdn1LxlkHEe+PL9JT1NXGavFGx31uH2Q73H9g/StXKZO65URehaWac25SzUfpabpTV0DLRemtkj5QzP4Fp6Au6eI/GldtLVVGHTUW9UxDiW+3b5uvmXPrrNO6iDQyguMhzwbFM4/kuPoKm+uyh9LTq2oTTj+KPgTn2EBjtL3LPA/S/Ufn4F9HV87+xOCO1pfyef0GquH/PgX0QWplcs6edvSOtkrxrTEqS9q52O0hacnh9Cafj/AM6ZXbVGu1/x2+UTf9iw/nZlo3fCU/1H5P3Imrb9DTkxUwE0nLe9qP2rg7lcq7Ud+istuqXOklduy1A5Mb7bGOgHM+Za2/X05fb6J/D2MkzT8bR+krrNBWM2yzm51LN2eraNwEcWRdPj5/Erq8nWTVdPYtOxerOQo4LOZlbi7T9cKbc3YWAMcwcnN6EePr8a6apk36GVzTkGMkEd2Fr75S+HphUMGXxc/G1fjQVO9ZJ4HHLo2OA96QcLmN534nrKtp02yBw/hEmGf9EV/wDV3KM4/sLPej0KR9j/ANsWU/7Ir/6u5RxH9hZ70ehVx+dLgvU2JfIhxfoZJjmkmOYVxrl+ezp9z/YfwH671KpUVdnX7n6xfgP13qVVfkXyVxfNnptkeC5IEEoyjBW2gIc0ygBBUkAeaSZSUEgsliAslIBQD2uvtAVXkf6WKflAHa8+0DU+R/pYqrPp/NH9SMobeD5M+dx5lCDzKWF6w5An/Yn+9PoXfbWSP4QoT32mhI/mAuKit9dUxgw0VRIx3APbG7dPwsYXQ3C26iv1dHWXyqAlZDHTsxHxEbG7rW4aAOA6rQyicIXQslJLBNd+nD2MlbGNcoPW8PLH3Pws1TRW6ymWonjY+SRz93OXHHAcPMtZp6yV+sNdWzTtDLCyuu9bHSQvncWxiSV4aC4gEgZIzwK31NpWjh9dNFPO7rvggfEFvdn8MdP2ntnkUMDYWC90OAG7uf8ACWrUye+p2zcMW3px4GvU4uejaSb9Qhtj/ljR/wAtn/cp/UIbY+t40f8ALJ/3K+jaFX1606/VoFSuzR2aNoWyLbHW6r1XcrDU0k9rlog2hqJJJN90kbgSHRtGMMPHPcraoQteyx2POkWwgoLBAq1bf9gGstqW0unv9grLNDSR26Okc2tnkY8ua+Rx4NYeGHjr3qyqFVKOOhkW1RtjmyKFHsT7QSMeF0h8ol/dLZ/UlbYgwMGodPbo4D/DZuH/AMSvEhYyhn/E8TW6hV3+J8srnFW6V1fddN3yq8PPRTy0UpicXsL2O3SW5wSOB6LWUMgZLKHOwHRPbx68Mj0KzWyOw6f1H2ydqdv1Na6C5URdWnwFdE2RmfVjeIDuR58RxUj6r7Keya/B8tlkrNOVBHD1DUiSHPjjkyPMCFrqltYo50cilOOdB7WVN2PvztGmPQWe4H/67lHrPsLPej0KzVx7L+0rRVfNctA6lst5c+GSmLHltNO6ORu65u6/eZxB90FA2pNC6w0bN4DU+mrlbCOAfPETGfI9uWnzFUumUbHN7cPLExthOFcYSWpvzw9jn0xzCSY5hSapfns6fc/2L8B+u9Ssoo7On3P9i/AfrvUrq/Ivkri+bPTbI8FyQuqaELbAs8U0uqaECKSy6LFCRjmmsRzWSAFAHa9P+QOo8j/SxT8oA7Xv2g5/h+lirs+n80f1Iyht4Pkz53nmjKDzOEl6w4502ltoeutEVLZtJauvFowc+DpqlwiPljOWHzhWB0t2ytrunLVQ3DWmm7PqS01bnthq3RCjmkLDh4D48syO4sCqyu0pC+8bB7nQt9dLY7jHXtHUQzDwbz5A4ArSyxQioylFNNpP76OeBsUYvFJ7MfD9i8ej+2xsb1AY4NQ09z0tUO4ONbTCeAH8LFvYHjc0KK9t2qdLat7dex67aSvltu9CXW9vh7fM2Vgd6vcd07vJ2COB4qqWn46OrZUUVTAx78B7HEcR0OD8S81gvNfo/Xdt1DQxwOuFprY6uJs7C5jpInhzd4AgkZA6jgteumCtlGOhr1I6y5fhkj7SoXzgHbt2zk4+hWj89B6hm/fL1fVt7eC7H0t6Yz/w6f8AfLTlkk4/E0vubbyqta2fRVCqP2Zu0vtD2u7ZK3SmrKGwwUcFrlrA6gppI5PCNkjaAS6Rwxh56dytwqbK3W82RdCamsUCEKsvaC7QOtdlu0+n0/p6msslJJbo6tzq2B73h7pJGni17RjDB071W3gY22xrjnSLNIVED2xtqwPG3aYz/ukv71ej6rnbBgH6Dac4/wDgpf3qr6aJrf8AIVEG7dY6ibbVq9sDJHH6YKvhHnP2R/co8hst1k+yP8CPvpCT8QUk3OqrdS6xumoLxAI57jUSVkzYmljN97t4hoOSBknhlai7+AgdFTwxtaeLiRzPQfpV1GX2Vw6OC+5yOlaxwNXb9GVUlpq7zuVdVR0bmNqJmu3GROecMB45yTnAXohgigaWws3GnmATx8veu9rALL2dLTS+xn1DdZK9w6mCBvgmHyFxcVw3RaUsrtvxz5aMeX7mV8XHBN6cE/H9sATHNJMeyCrNcvx2c/tA2P8AA/rvUrqKOzn9oGyfgP13qV1fkXylxfNnptkeC5IEIQtsCymljimgEUkyEkAwmsVkhAYVf+199oOf4fpYp/yq/wDa++0JP8P9RV2fT+aP6kWQ28HyZ88DzQg8ylxXrDjDXX7N7hS02sjabi8Nt96p5LXUE8m+EGGO8z91cggFwcHNcWkcQRzB7wqcopV1cq3t/mP2LKpuE1JbD1iOq05qySkr2lk9HO6Cdp8R3Xft+JerVFBuVbbjCMxS4DyOjscD5wt9rxo1Npy2bQKVgM0rW0F4a0ewqmNw2Q+KRoB8oWtsFVFcbNJa6sb7mNxg+2Z0x4x+xcp2ywjlOGlaJLn56vsYZTX0U86Or0Ndpu3eqq41cjcxwH1ufbP6fFz+Jem/X0EOoKJ3HlLK0/kj9JX43G4xUNELRapCWsG7LOOZJ5gHv7ytEGjr8Strp6ezprNWxepUo5zzmWe7B33StyH/AJfn/PQL6PL5w9g/7pi5/wDp+o/PwL6PZWtlvzTrZN8AKg/baONsrOGT9AIvzsyvuqL9r0hvaNthcP8AQ9P+emWlKWbhLcVZe8Kse8qtZrzu7tLWyZJ4RyO9B/au5tdW6WnMD3euj5eNq0l40jR173VFEW0k54luPrbj5Onm+Jay319daK5lDdY3RvacRyO4h47s9fL8asyiurKE7aNe1exx5JS0xO5c8DJz5VztPTVeptVU9ttzC+prZ2U0DR3uO6P2r97vcWNofAxOy+YfE3+/D4102zmI6V09dNpdUwCWnDrdZWuH2Srkbh0g7xGwk+UrnuXRVue3UuJOT1dJPCWrW+BltOrqWTW4sVtkD7bYaaO0UxHJ3gh9cd53l3xLjkEue8ue4ucTkudxJPeUdFXCGZFR3GNtjsm5vaCY5hJMDisisvv2dOOwKyfgB/TepY6qJuzl9oOy/gR/TepYJV+RfJXF82em2R4Lkhk8UJAoK2yAzxRnikBxTKAaxTKSEgAslin50AY4qAO199oSf4fpYp/yoA7XrXO2B1BAyAJP1FXb9P5o/qRnXt4Pkz53nmhB5lLK9YcYaEJEgAknggOn0Xf6C1XCptl+DpLBdYvU1ewc2D2szfvmHj5MrUajs1w0hqaptUkgcd3ep6yP2M8LvYyMPc4fFxC0skpkOB7Fdxpy5WzVOnYtD6lqmUs0JP0FusvKmef4iQ/6px5e5PmXLyldFN3RWMX8S9ftt3rgbVaVsOjlr2e3828TzWeotVxtXqB1PFE7HroOWT7pp6+la24abqoHmSjzURe59uP2+Zay6Wy52G+z2u500lLW0zt18buYPQg9QeYI5rZ0Gp6mFoZVs9UNHts4eP2qjobK30mTvFPTh7GlKucG8PA8tm1BqPSl0krtOXu5WWtcwwvnoKh9PKWEglpLSDjIBx4gu7p9ebZqmCGaHa1qgtkAcCbxU9e/1y56ruNou1tmi8LGyYsO4Zm7rgemD/8Aq/fSdR4a1MiPOGUN8xOR+lY3ZTZ0efm4NPTiRK2ajitBb3UWx3tA6Z0TcdTXPba9tJb6R9XLuXat3i1jd4gZHM8h4yq41d2v2prhFddQXmtuVTGBGJa6d00gaDndDnE8ASeHjKun2utVfQLs7xWOKTdqL5VRUu6OZiYPCyH8ho+EqTw/WqZjDzA4+Vci3RoRGWRjCeZHmegv4rxXN9H9DntrYmTRngI3dT4u7ypVVdDSQ+Eld71o5u8i0lHS3jVGo6e222lfVVdQ7chgj6ePPQDmSUqh9beCW01oxcmlHWenSmmrlqzVNNZKGQN3svlqZeLaaFvF0jyejR8fALrdbagobrWUdmsDHRaes8XqW3xnnIM+vmd9893HyYXqu1XbdI6Vl0Rp2ojqqqcj6N3WLlUOH/Z4z/qmnn7o+dcaqJ2O+fSPUtXv7d3E2bWqo9Etb1+3v38AQhCk1ATHMJJjmEBfbs5faEsv4Ef03qWMKJ+zm0jYJZc9YAfynqWDzV2RfJXF82en2R4LkgKEc0HktwgOqOqSZQgCkmUkJDCEZT5oBDmop7Rliffdg9zp427z2tcBw90xzR+VuqV8LwXu1RXzTlbaJiAypidHvH2p9qfMQD5lVdFyg1HXs4rV5mdckpJvUfH4EuAJGPEnhdptU0hUaK2n3K1TwGKN8rpomkcgXHeb8F28PJjvXFEgDJOAF6ii6N1cbI6mjlWQdcnB7AJAGScBeWSQyHAyGhOSXwhwODR+NfmkpY6EQkCMZGMZQhYEneWvUdl1PZYdN68mfDJA3wduv7W70lKOkcw5vi8fMfjXO6k0redK3JtLdIG+DlG/TVcLt+CpZ0dG8cCPFzC0q6nTmuK6y259kuFJBerBKcy2ut4safdRO5xu8Y+JaLpnQ3KjStsfbdw1PuNlWRsWFmvf7/zHicvnhxXQaRqNy9mmJ4TNGB4wc+jK3r9F2LVQNTs7u2/UkbzrBc3tjqmeKJ59bKPPlcsKS46c1PBHdqOpoKiCZpfFURljgMjPA8xjPJTK6GUwlWtEsNT0Nfb11FF9Eox06t+wt32vtUi87aLPpRkh8BZLex8rSeAmmw935DY/jVeK29xQgspsSv8Ade1H7V69Z368bUdsF9vtDSVVZUXOuklhp4GF7hHndjGB0DGtHFbOh0La7CRUbQLl4KUeubZbc8SVL/FI8etiHnJXEtddbxsendtNSVM75ys2b3qOe09pq/60vL4LdGHhg3qirnO5BTM909/Jo8XM9Au2qLvZ9J2SbT2iZXTTzt8HcL84bslSOscPuIvHzP414LxqmouFtbZrbRwWexxHMdupODXH3UjucjvGVoFqWSld8eiO739tXEO2NSzate/23cdfAAMDACEIUmoAQhCAEcgSBnrhC7fZPo+fWe1G225sDpKWCRtVVcOG41ww34Tt1vnPcsZzUIuT2FlVbsmoR1svBsisr7Dshs1ulbuyR00bXDxhgz+UXLuCOK/GjpxSUMVMMesbgkdT1Px5X7FbuT1uuqMXr9dp6SbWOjUCPElxTyArzAAmsVkgEUkykhIJ8gjkhCATwjqhAV47TWxVmu9NP1FaY2sudKN9zsdQMbx+9IADu7DXdCvnncqaroLnPb62nkp6ineY5YZBhzXDof7+NfZMgEEEAg8MFVs259mC063ikvmmIhSXRreDYm5PkA9uz73mPanHrVlRlMslbWGMHr3p713PavuTZWrku0vM+eiF0urNBaq0VXyU9+tU0LGOLRUsaXRO+Fj1p8TsHxLmui7VVsLY59bxRz5wlB5slgwQhCsMQQhCAbXFrg5pILTkEHBB7wuzt+0m+CijtmooKTU9rZwFLd2eEcwfeS+zafOVxabeaqtoruWFix/nkZwtlDTF4E3S6xuEVG+g0/TUun7e8YNPbWbjnj7+T2Tj51z5JLi4kkk5JPU96Q5DCF5BQjHUjm23TteM3iHRCELIqBCEIAQjkM8h3rp9I6B1RratbDYrZJJCXbrquQFkLPhY4nxNyVjKSisZPBGddcrHmwWLNBQ0Fbc7lBb7dTSVNVO8RxQxjLnuPQf34K9WwnZXFoDR7aitayS6VeJZ5RxBdjADT7loJA7yXHqF5tkWwa0aChFyuWK67SNw+eRuMDq1o9o3xcz1PRTPwAwBhZ01StkpzWEVqW/vfodvJcmWTrF6ZPy/cR5JJo6LoGwJBQhSAHNZLFZIQYnmhM80kJBMI4IPJSAJTHJIJ5UEAhCaEmlv2lNPalgdHebXBUFzd3wmN1+O7eHMeI5ChbUfZD2ZXuofPS04opHHOY2Fh+OMtH4lYJNVOmGOctD3ptPyM+klhg9K79PMqW/sOaWMhLL5UBvd4d/zSl9Q7pj+XKn5Q/5itomFlmy7cv8AZkZy7K8EVLHYc0tn/PlT8of8xP6h3SnW91fyl/zFbIoTNn25f7MZ0eyvBFTvqHdJfy1WfKXfMWQ7D2kBzvNb8pd8xWvQmbPty/2Yxj2V4IrY3sj2DreJ/wCed81Zjsj6d63eo/nnfNVkUlrdShvfiyvMr7C8EVwHZI011utV/Pu+ash2SNL9bpV/KHfMVjkk6lDe/FjMr7C8Cuf1JOlOtzrflB+Yv0j7JWkA8F9wrXDu9Uu+arEITqVe9+LGZX2F4IiGxdnLZxZpWyvtUVXI05DpwZT+WSPxKULdZ7ZaoWx2+jjhDRugtHEDuHd5l7kKyvJaoPOS073pfmZqWCzVoXdo5AkjKFeQHjR1QhSBIyhCkgBzWSSagkxPNCDzQgBAQhAGUIRjCAeUZSQpA8p5ysUYUAyBRlYoCkGSMpcklAMkJZS4oDJCxRlAZZQl50uSAyyklzQgMkspIQDyllCMIB5SyhCAEIQgBMJIQB1Qg80IAQhCAEIQgBCEIARlCEAIQhACEIQAhCEAIQhAGUIQgBCEIARlCEAIQhACEIQAhCEAIQhAf//Z" alt="ScoutMed AB Logo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover ring-2 ring-amber-400/70 shrink-0" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight truncate">ScoutMed AB</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-600/30 text-emerald-200 border border-emerald-400/40">AHMR Form 680-001 (Parts A &amp; B)</span>
+          </div>
+          <p class="text-[11px] text-blue-200/80 truncate">100% Private &bull; Saved Locally</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="exportJsonBackup()" title="Save Scout Backup (.json)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-900/70 hover:bg-blue-800 text-xs font-medium text-blue-50 border border-blue-700/60 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Save File</span>
+        </button>
+        <label title="Load Scout Backup (.json)" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-900/70 hover:bg-blue-800 text-xs font-medium text-blue-50 border border-blue-700/60 transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Load File</span>
+          <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+        </label>
+        <button onclick="loadDemoForm()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-semibold border border-amber-400/30 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>Demo</span>
+        </button>
+        <button onclick="resetForm()" title="Start Blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Reset</span>
+        </button>
+        <button onclick="openInstallModal()" title="Install iOS / Android App" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition shadow-sm">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">App</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step Navigation Bar -->
+    <div class="bg-[#133258] border-t border-blue-900/60">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar" id="step-tabs"></div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- Quick Readiness Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="kpi-strip"></section>
+
+    <!-- Dynamic Step Content -->
+    <section id="step-content" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6"></section>
+
+    <!-- Desktop Prev / Next / PDF Footer Controls -->
+    <div class="hidden md:flex items-center justify-between pt-1">
+      <button onclick="prevStep()" id="desktop-prev-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition disabled:opacity-40">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Previous</span>
+      </button>
+      <div class="flex items-center gap-3">
+        <button onclick="generateAhmrPDF()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm transition">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>Export Parts A &amp; B Prep PDF</span>
+        </button>
+        <button onclick="nextStep()" id="desktop-next-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0c2340] hover:bg-blue-950 text-white text-sm font-semibold shadow-sm transition disabled:opacity-40">
+          <span>Next Step</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Disclaimer & Local Storage Notice -->
+    <footer class="bg-slate-200/70 border border-slate-300/70 rounded-xl p-3.5 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-start gap-2">
+        <i data-lucide="shield-check" class="w-4 h-4 text-[#0c2340] shrink-0 mt-0.5"></i>
+        <p>
+          <strong class="text-slate-800">Disclaimer &amp; Official Form Notice:</strong> ScoutMed AB is an independent preparation and organization tool—not affiliated with Scouting America. Per Scouting America policy, the official <a href="https://www.scouting.org/health-and-safety/ahmr/" target="_blank" rel="noopener" class="underline text-blue-700 font-semibold">Annual Health and Medical Record (Form 680-001)</a> is not valid if modified or altered; use this workspace to organize, validate, and store your family's answers locally in your browser (<code class="text-[11px] bg-slate-300/60 px-1 rounded">localStorage</code>) so you can easily copy or attach them to the unaltered official form. Events &gt;72 hours also require Part C (physician exam).
+        </p>
+      </div>
+      <span class="text-[11px] text-slate-500 shrink-0 font-medium">ScoutMed AB v1.0</span>
+    </footer>
+  </main>
+
+  <!-- Mobile Sticky Bottom Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3 pt-2.5 mobile-bottom-bar z-30 flex items-center justify-between gap-2 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+    <button onclick="prevStep()" id="mobile-prev-btn" class="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold disabled:opacity-40">
+      <i data-lucide="chevron-left" class="w-4 h-4"></i>
+      <span>Prev</span>
+    </button>
+    <div class="text-center px-1 shrink-0">
+      <div class="text-[11px] font-bold text-slate-800" id="mobile-step-label">Step 1/4</div>
+    </div>
+    <button onclick="generateAhmrPDF()" class="inline-flex items-center justify-center gap-1 py-2.5 px-3.5 rounded-xl bg-emerald-700 text-white text-xs font-bold shadow-sm">
+      <i data-lucide="file-down" class="w-4 h-4"></i>
+      <span>PDF</span>
+    </button>
+    <button onclick="nextStep()" id="mobile-next-btn" class="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl bg-[#0c2340] text-white text-xs font-semibold disabled:opacity-40">
+      <span>Next</span>
+      <i data-lucide="chevron-right" class="w-4 h-4"></i>
+    </button>
+  </nav>
+
+  <!-- Install App Modal -->
+  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img id="modal-logo" src="data:image/jpeg;base64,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" alt="ScoutMed AB" class="w-9 h-9 rounded-xl object-cover" />
+          <h3 class="font-bold text-base text-slate-900">Install ScoutMed AB on Your Phone</h3>
+        </div>
+        <button onclick="closeInstallModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-700">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+            <i data-lucide="smartphone" class="w-4 h-4 text-[#0c2340]"></i> iPhone / iPad (Safari)
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">Open this page in <strong>Safari</strong>, tap the <strong>Share</strong> icon (square with up arrow), and tap <strong>Add to Home Screen</strong>.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+            <i data-lucide="tablet-smartphone" class="w-4 h-4 text-[#0c2340]"></i> Android (Chrome)
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">Open in <strong>Chrome</strong>, tap the <strong>&#8942;</strong> menu in the top-right corner, and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+        </div>
+      </div>
+      <button onclick="closeInstallModal()" class="w-full py-2.5 rounded-xl bg-[#0c2340] text-white text-sm font-semibold">Got It</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-20 right-4 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg">Saved</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'scoutmed_ahmr_ab_v1';
+
+    const STEPS = [
+      { id: 0, label: 'Part A: Consent', icon: 'file-signature' },
+      { id: 1, label: 'Part B1: History', icon: 'clipboard-list' },
+      { id: 2, label: 'Part B2: Meds & Vaccines', icon: 'syringe' },
+      { id: 3, label: 'Audit & Official PDF', icon: 'check-square' }
+    ];
+
+    const HEALTH_CONDITIONS = [
+      { id: 'diabetes', label: 'Diabetes (Note HbA1c & Insulin Pump)' },
+      { id: 'hypertension', label: 'Hypertension (High Blood Pressure)' },
+      { id: 'heart', label: 'Adult/Congenital Heart Disease, Murmur, or Chest Pain' },
+      { id: 'heart_surgery', label: 'Any Heart Surgery or Procedure' },
+      { id: 'family_heart', label: 'Family History of Heart Disease / Sudden Death Before 50' },
+      { id: 'stroke', label: 'Stroke / TIA' },
+      { id: 'asthma', label: 'Asthma / Reactive Airway Disease' },
+      { id: 'ent', label: 'Ear / Eyes / Nose / Sinus Problems' },
+      { id: 'muscular', label: 'Muscular / Skeletal Condition (Muscle or Bone Issues)' },
+      { id: 'concussion', label: 'Head Injury / Concussion / TBI' },
+      { id: 'altitude', label: 'Altitude Sickness' },
+      { id: 'psych', label: 'Psychiatric / Psychological or Emotional Difficulties' },
+      { id: 'neuro', label: 'Neurological / Behavioral Disorders' },
+      { id: 'blood', label: 'Blood Disorders / Sickle Cell Disease' },
+      { id: 'fainting', label: 'Fainting Spells & Dizziness' },
+      { id: 'kidney', label: 'Kidney Disease' },
+      { id: 'digestive', label: 'Abdominal / Stomach / Digestive Problems' },
+      { id: 'thyroid', label: 'Thyroid Disease' },
+      { id: 'skin', label: 'Skin Issues' },
+      { id: 'sleep_apnea', label: 'Obstructive Sleep Apnea / Sleep Disorders (CPAP)' }
+    ];
+
+    const IMMUNIZATIONS = [
+      { id: 'tetanus', label: 'Tetanus (REQUIRED within last 10 years)', required: true },
+      { id: 'mmr', label: 'Measles / Mumps / Rubella (MMR)' },
+      { id: 'polio', label: 'Polio' },
+      { id: 'hepb', label: 'Hepatitis B' },
+      { id: 'varicella', label: 'Varicella (Chicken Pox)' },
+      { id: 'flu', label: 'Influenza (Recommended)' }
+    ];
+
+    function defaultState() {
+      return {
+        currentStep: 0,
+        partA: {
+          fullName: '',
+          dob: '',
+          role: 'Youth',
+          unit: '',
+          council: '',
+          expeditionNo: '',
+          restrictionsNone: true,
+          restrictionsText: '',
+          bbPermission: 'yes',
+          authorizedAdults: '',
+          notAuthorizedAdults: ''
+        },
+        partB1: {
+          address: '',
+          cityStateZip: '',
+          phone: '',
+          email: '',
+          ice1Name: '',
+          ice1Rel: '',
+          ice1Phone: '',
+          ice2Name: '',
+          ice2Rel: '',
+          ice2Phone: '',
+          insCompany: '',
+          insPolicy: '',
+          insGroup: '',
+          historyYes: {},
+          historyExplain: '',
+          surgeries: ''
+        },
+        partB2: {
+          allergyMeds: '',
+          allergyFood: '',
+          allergyEnv: '',
+          noMeds: false,
+          meds: [],
+          otcAuthorized: true,
+          otcExceptions: '',
+          vaccines: {},
+          vaccineExemption: false
+        }
+      };
+    }
+
+    function demoState() {
+      return {
+        currentStep: 0,
+        partA: {
+          fullName: 'Ethan Patel',
+          dob: '2011-08-22',
+          role: 'Youth',
+          unit: 'Troop 65',
+          council: 'Laurel Highlands Council',
+          expeditionNo: '',
+          restrictionsNone: true,
+          restrictionsText: '',
+          bbPermission: 'yes',
+          authorizedAdults: 'Priya Patel (412) 555-0144; Raj Patel (412) 555-0145; Scoutmaster Sam Miller (412) 555-0180',
+          notAuthorizedAdults: 'None'
+        },
+        partB1: {
+          address: '418 Oakwood Dr',
+          cityStateZip: 'Pittsburgh, PA 15228',
+          phone: '(412) 555-0144',
+          email: 'patel.family@example.com',
+          ice1Name: 'Priya Patel',
+          ice1Rel: 'Mother',
+          ice1Phone: '(412) 555-0144',
+          ice2Name: 'Raj Patel',
+          ice2Rel: 'Father',
+          ice2Phone: '(412) 555-0145',
+          insCompany: 'UPMC Health Plan',
+          insPolicy: 'UPM-88291044',
+          insGroup: 'GRP-10293',
+          historyYes: { asthma: true },
+          historyExplain: 'Mild exercise-induced asthma; carries Albuterol rescue inhaler. Last episode: May 2025.',
+          surgeries: 'None'
+        },
+        partB2: {
+          allergyMeds: 'None',
+          allergyFood: 'Tree Nuts (carries EpiPen Jr/0.3mg)',
+          allergyEnv: 'Seasonal ragweed pollen',
+          noMeds: false,
+          meds: [
+            { id: 'm1', name: 'Albuterol HFA Inhaler', dose: '2 puffs', freq: 'As needed prior to strenuous activity', reason: 'Mild Asthma' },
+            { id: 'm2', name: 'EpiPen Auto-Injector', dose: '0.3 mg', freq: 'Emergency only', reason: 'Tree nut allergy' }
+          ],
+          otcAuthorized: true,
+          otcExceptions: 'None — standard OTC acetaminophen/ibuprofen/antihistamine OK',
+          vaccines: {
+            tetanus: '2023',
+            mmr: '2015',
+            polio: '2015',
+            hepb: '2012',
+            varicella: '2015',
+            flu: '2026'
+          },
+          vaccineExemption: false
+        }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          partA: { ...defaultState().partA, ...(parsed.partA || {}) },
+          partB1: { ...defaultState().partB1, ...(parsed.partB1 || {}) },
+          partB2: { ...defaultState().partB2, ...(parsed.partB2 || {}) }
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+      renderKPIs();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function getValidationIssues() {
+      const issues = [];
+      const a = state.partA;
+      const b1 = state.partB1;
+      const b2 = state.partB2;
+      if (!a.fullName.trim()) issues.push('Part A: Full Name is blank.');
+      if (!a.dob) issues.push('Part A: Date of Birth is blank.');
+      if (a.role === 'Youth' && !a.authorizedAdults.trim()) issues.push('Part A (Youth): List at least 1 adult authorized to take youth to/from events.');
+      if (!b1.ice1Name.trim() || !b1.ice1Phone.trim()) issues.push('Part B1: Primary Emergency Contact (name & phone) is missing.');
+      if (!b1.insCompany.trim()) issues.push('Part B1: Health Insurance Company is blank (enter "None" if uninsured).');
+      const yesCount = Object.values(b1.historyYes || {}).filter(Boolean).length;
+      if (yesCount > 0 && !b1.historyExplain.trim()) issues.push('Part B1: You checked "Yes" on Health History — explain all Yes answers.');
+      if (!b2.noMeds && (!b2.meds || b2.meds.length === 0)) issues.push('Part B2: Add current medications or check "No medications routinely taken".');
+      const tetYear = parseInt(b2.vaccines?.tetanus, 10);
+      const curYear = new Date().getFullYear();
+      if (!b2.vaccineExemption && (!tetYear || curYear - tetYear > 10)) issues.push('Part B2: Tetanus year is required and must be within the last 10 years.');
+      return issues;
+    }
+
+    function renderStepTabs() {
+      const container = document.getElementById('step-tabs');
+      container.innerHTML = STEPS.map(s => {
+        const active = state.currentStep === s.id;
+        return `
+          <button onclick="goToStep(${s.id})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-amber-400 text-slate-950 shadow-sm' : 'text-blue-100/80 hover:bg-blue-900/70'}">
+            <i data-lucide="${s.icon}" class="w-3.5 h-3.5"></i>
+            <span>${s.id + 1}. ${s.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderKPIs() {
+      const issues = getValidationIssues();
+      const yesCount = Object.values(state.partB1.historyYes || {}).filter(Boolean).length;
+      const tet = state.partB2.vaccines?.tetanus || 'Missing';
+
+      document.getElementById('kpi-strip').innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Participant</div>
+          <div class="mt-1 text-base font-extrabold text-slate-900 truncate">${escapeHtml(state.partA.fullName || 'Not Set')}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${escapeHtml(state.partA.role)} &bull; ${escapeHtml(state.partA.unit || 'No Unit')}</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Part B1 History</div>
+          <div class="mt-1 text-base font-extrabold text-slate-900">${yesCount} <span class="text-xs font-medium text-slate-500">"Yes" flags</span></div>
+          <div class="text-[11px] text-slate-500 mt-1">${state.partB2.meds.length} meds listed</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Tetanus (10-Yr)</div>
+          <div class="mt-1 text-base font-extrabold ${tet === 'Missing' ? 'text-amber-600' : 'text-emerald-700'}">${escapeHtml(tet)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Required for AHMR</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Form Readiness</div>
+          <div class="mt-1 text-base font-extrabold ${issues.length === 0 ? 'text-emerald-700' : 'text-amber-600'}">${issues.length === 0 ? 'Ready!' : `${issues.length} item${issues.length === 1 ? '' : 's'} left`}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Parts A &amp; B (&lt;72 hr events)</div>
+        </div>
+      `;
+    }
+
+    function renderStepContent() {
+      const el = document.getElementById('step-content');
+      if (state.currentStep === 0) el.innerHTML = renderPartAStep();
+      else if (state.currentStep === 1) el.innerHTML = renderPartB1Step();
+      else if (state.currentStep === 2) el.innerHTML = renderPartB2Step();
+      else el.innerHTML = renderAuditStep();
+
+      document.getElementById('mobile-step-label').textContent = `Step ${state.currentStep + 1}/4`;
+      document.getElementById('desktop-prev-btn').disabled = state.currentStep === 0;
+      document.getElementById('mobile-prev-btn').disabled = state.currentStep === 0;
+      document.getElementById('desktop-next-btn').disabled = state.currentStep === STEPS.length - 1;
+      document.getElementById('mobile-next-btn').disabled = state.currentStep === STEPS.length - 1;
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPartAStep() {
+      const a = state.partA;
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">1. Part A: Informed Consent, Release &amp; Authorization</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Required for every participant (youth, parents, leaders) on all Scouting activities.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+              <input type="text" value="${escapeHtml(a.fullName)}" oninput="updateSec('partA','fullName',this.value)" placeholder="Full legal name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Date of Birth</label>
+              <input type="date" value="${escapeHtml(a.dob)}" oninput="updateSec('partA','dob',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Participant Type</label>
+              <select onchange="updateSec('partA','role',this.value); renderKPIs();" class="w-full min-w-0 truncate px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium">
+                <option value="Youth" ${a.role === 'Youth' ? 'selected' : ''}>Youth (Under 18)</option>
+                <option value="Adult" ${a.role === 'Adult' ? 'selected' : ''}>Adult / Leader (18+)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Unit (Pack / Troop / Crew)</label>
+              <input type="text" value="${escapeHtml(a.unit)}" oninput="updateSec('partA','unit',this.value)" placeholder="e.g., Troop 65" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Council</label>
+              <input type="text" value="${escapeHtml(a.council)}" oninput="updateSec('partA','council',this.value)" placeholder="e.g., Laurel Highlands Council" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">High-Adventure Crew # (Optional)</label>
+              <input type="text" value="${escapeHtml(a.expeditionNo)}" oninput="updateSec('partA','expeditionNo',this.value)" placeholder="If attending Philmont/Sea Base/etc." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
+                <input type="checkbox" ${a.restrictionsNone ? 'checked' : ''} onchange="updateSec('partA','restrictionsNone',this.checked); renderStepContent();" class="w-4 h-4 rounded text-blue-700" />
+                <span>No activity restrictions</span>
+              </label>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-semibold text-slate-700">BB Device Permission (Youth):</span>
+                <select onchange="updateSec('partA','bbPermission',this.value)" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-medium min-w-0 truncate">
+                  <option value="yes" ${a.bbPermission === 'yes' ? 'selected' : ''}>Allowed</option>
+                  <option value="no" ${a.bbPermission === 'no' ? 'selected' : ''}>DO NOT Allow</option>
+                </select>
+              </div>
+            </div>
+            ${!a.restrictionsNone ? `
+              <input type="text" value="${escapeHtml(a.restrictionsText)}" oninput="updateSec('partA','restrictionsText',this.value)" placeholder="List participant activity restrictions..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none" />
+            ` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Adults Authorized to Take Youth to/from Events (Name &amp; Phone)</label>
+              <textarea rows="2" oninput="updateSec('partA','authorizedAdults',this.value)" placeholder="Required for youth: list at least one adult + phone" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none">${escapeHtml(a.authorizedAdults)}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Adults NOT Authorized to Take Youth (Optional)</label>
+              <textarea rows="2" oninput="updateSec('partA','notAuthorizedAdults',this.value)" placeholder="Leave blank or enter None" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none">${escapeHtml(a.notAuthorizedAdults)}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPartB1Step() {
+      const b1 = state.partB1;
+      return `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">2. Part B1: General Info, Insurance &amp; Health History</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Address, emergency contacts, insurance IDs, and the official health history checklist.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Street Address</label>
+              <input type="text" value="${escapeHtml(b1.address)}" oninput="updateSec('partB1','address',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">City, State, ZIP</label>
+              <input type="text" value="${escapeHtml(b1.cityStateZip)}" oninput="updateSec('partB1','cityStateZip',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Home / Cell Phone</label>
+              <input type="tel" value="${escapeHtml(b1.phone)}" oninput="updateSec('partB1','phone',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+          </div>
+
+          <!-- Emergency Contacts -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 border border-slate-200 p-3.5 rounded-xl">
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-slate-800 uppercase">Primary Emergency Contact</div>
+              <input type="text" value="${escapeHtml(b1.ice1Name)}" oninput="updateSec('partB1','ice1Name',this.value)" placeholder="Name" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm" />
+              <div class="grid grid-cols-2 gap-2">
+                <input type="text" value="${escapeHtml(b1.ice1Rel)}" oninput="updateSec('partB1','ice1Rel',this.value)" placeholder="Relationship" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm" />
+                <input type="tel" value="${escapeHtml(b1.ice1Phone)}" oninput="updateSec('partB1','ice1Phone',this.value)" placeholder="Phone" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm" />
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-slate-800 uppercase">Secondary Emergency Contact</div>
+              <input type="text" value="${escapeHtml(b1.ice2Name)}" oninput="updateSec('partB1','ice2Name',this.value)" placeholder="Name" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm" />
+              <div class="grid grid-cols-2 gap-2">
+                <input type="text" value="${escapeHtml(b1.ice2Rel)}" oninput="updateSec('partB1','ice2Rel',this.value)" placeholder="Relationship" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm" />
+                <input type="tel" value="${escapeHtml(b1.ice2Phone)}" oninput="updateSec('partB1','ice2Phone',this.value)" placeholder="Phone" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Insurance -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Health Insurance Company</label>
+              <input type="text" value="${escapeHtml(b1.insCompany)}" oninput="updateSec('partB1','insCompany',this.value)" placeholder="Company name (or None)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Policy / Member ID</label>
+              <input type="text" value="${escapeHtml(b1.insPolicy)}" oninput="updateSec('partB1','insPolicy',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Group Number</label>
+              <input type="text" value="${escapeHtml(b1.insGroup)}" oninput="updateSec('partB1','insGroup',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+          </div>
+
+          <!-- Health History Checklist -->
+          <div class="space-y-2.5">
+            <div class="text-sm font-bold text-slate-900">Health History — Check any that apply ("Yes"):</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${HEALTH_CONDITIONS.map(c => {
+                const checked = !!(b1.historyYes || {})[c.id];
+                return `
+                  <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl border ${checked ? 'border-amber-400 bg-amber-50/70' : 'border-slate-200 bg-white'} cursor-pointer text-xs sm:text-sm">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleHistory('${c.id}')" class="w-4 h-4 rounded text-amber-600 shrink-0" />
+                    <span class="${checked ? 'font-bold text-slate-900' : 'text-slate-700'}">${c.label}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Explain all "Yes" answers (include dates / HbA1c / CPAP / last asthma attack)</label>
+              <textarea rows="2" oninput="updateSec('partB1','historyExplain',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none">${escapeHtml(b1.historyExplain)}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Surgeries &amp; Hospitalizations (with last surgery date)</label>
+              <textarea rows="2" oninput="updateSec('partB1','surgeries',this.value)" placeholder="List surgeries or enter None" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none">${escapeHtml(b1.surgeries)}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPartB2Step() {
+      const b2 = state.partB2;
+      return `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">3. Part B2: Allergies, Medications &amp; Immunizations</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Bring all medications in original, unexpired containers with sufficient quantities.</p>
+          </div>
+
+          <!-- Allergies -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-rose-700 mb-1">Medication Allergies</label>
+              <input type="text" value="${escapeHtml(b2.allergyMeds)}" oninput="updateSec('partB2','allergyMeds',this.value)" placeholder="e.g., Penicillin (or None)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-rose-700 mb-1">Food Allergies</label>
+              <input type="text" value="${escapeHtml(b2.allergyFood)}" oninput="updateSec('partB2','allergyFood',this.value)" placeholder="e.g., Peanuts / Tree Nuts" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Insect / Environmental Allergies</label>
+              <input type="text" value="${escapeHtml(b2.allergyEnv)}" oninput="updateSec('partB2','allergyEnv',this.value)" placeholder="e.g., Bee stings, Poison Ivy" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+          </div>
+
+          <!-- Medications -->
+          <div class="space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-800">Current Medications (Rx &amp; Routine OTC)</h3>
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" ${b2.noMeds ? 'checked' : ''} onchange="updateSec('partB2','noMeds',this.checked); renderStepContent();" class="w-4 h-4 rounded text-blue-700" />
+                <span>No medications routinely taken</span>
+              </label>
+            </div>
+            ${!b2.noMeds ? `
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 border border-slate-200 p-3 rounded-xl">
+                <input id="m-name" type="text" placeholder="Medication name" class="sm:col-span-4 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+                <input id="m-dose" type="text" placeholder="Dose" class="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+                <input id="m-freq" type="text" placeholder="Frequency" class="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+                <input id="m-reason" type="text" placeholder="Reason" class="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+                <button onclick="addMed()" class="sm:col-span-1 py-2 px-3 rounded-lg bg-[#0c2340] text-white text-xs font-bold">Add</button>
+              </div>
+              <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                ${b2.meds.length ? b2.meds.map(m => `
+                  <div class="flex items-center justify-between px-3.5 py-2.5 bg-white text-xs sm:text-sm">
+                    <div>
+                      <strong class="text-slate-900">${escapeHtml(m.name)}</strong>
+                      <span class="text-slate-500"> &bull; ${escapeHtml(m.dose)} &bull; ${escapeHtml(m.freq)} (${escapeHtml(m.reason || '—')})</span>
+                    </div>
+                    <button onclick="removeMed('${m.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </div>
+                `).join('') : `<div class="p-4 text-center text-xs text-slate-400 bg-white">No medications added yet.</div>`}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- OTC Auth -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
+              <input type="checkbox" ${b2.otcAuthorized ? 'checked' : ''} onchange="updateSec('partB2','otcAuthorized',this.checked)" class="w-4 h-4 rounded text-emerald-700" />
+              <span>Authorize camp health officer / unit leader to administer nonprescription (OTC) medications</span>
+            </label>
+            <input type="text" value="${escapeHtml(b2.otcExceptions)}" oninput="updateSec('partB2','otcExceptions',this.value)" placeholder="Exceptions (e.g., No ibuprofen; acetaminophen only)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none" />
+          </div>
+
+          <!-- Immunizations -->
+          <div class="space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-800">Immunization History (Enter Year Received)</h3>
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" ${b2.vaccineExemption ? 'checked' : ''} onchange="updateSec('partB2','vaccineExemption',this.checked); renderKPIs();" class="w-4 h-4 rounded text-amber-600" />
+                <span>Immunization Exemption Form Attached</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${IMMUNIZATIONS.map(v => `
+                <div class="p-3 rounded-xl border ${v.required ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200 bg-white'}">
+                  <label class="block text-xs font-semibold ${v.required ? 'text-blue-900' : 'text-slate-700'} mb-1">${v.label}</label>
+                  <input type="text" value="${escapeHtml((b2.vaccines || {})[v.id] || '')}" oninput="updateVaccine('${v.id}', this.value)" placeholder="Year (e.g., 2023)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAuditStep() {
+      const issues = getValidationIssues();
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">4. AHMR Readiness Check &amp; Export</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Verify all required Parts A &amp; B items, then export your prep packet PDF or open the official Scouting America form.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a href="https://filestore.scouting.org/filestore/healthsafety/pdf/680-001_ab.pdf" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold">
+                <i data-lucide="external-link" class="w-4 h-4 text-blue-700"></i>
+                <span>Official 680-001_AB.pdf</span>
+              </a>
+              <button onclick="generateAhmrPDF()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm">
+                <i data-lucide="file-down" class="w-4 h-4"></i>
+                <span>Export Prep Packet PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border ${issues.length === 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'} space-y-2">
+            <div class="font-bold text-sm ${issues.length === 0 ? 'text-emerald-900' : 'text-amber-900'} flex items-center gap-2">
+              <i data-lucide="${issues.length === 0 ? 'check-circle-2' : 'alert-triangle'}" class="w-4 h-4"></i>
+              <span>${issues.length === 0 ? 'All Core Parts A & B Fields Complete!' : `${issues.length} Missing or Incomplete Item${issues.length === 1 ? '' : 's'}:`}</span>
+            </div>
+            ${issues.length ? `
+              <ul class="list-disc pl-5 text-xs text-amber-900 space-y-1">
+                ${issues.map(i => `<li>${escapeHtml(i)}</li>`).join('')}
+              </ul>
+            ` : `<p class="text-xs text-emerald-800">Don't forget to sign Part A (Youth + Parent/Guardian) and Part B2, and attach a front-and-back photocopy of your health insurance card.</p>`}
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1.5">
+            <div class="font-bold text-slate-900">Quick Reminders Before Turning In:</div>
+            <p>&bull; <strong>Events &lt; 72 hours (weekend campouts):</strong> Parts A &amp; B only.</p>
+            <p>&bull; <strong>Events &gt; 72 hours (Summer Camp, NYLT, Wood Badge, High Adventure):</strong> Parts A, B, <em>and</em> Part C (signed by MD/DO/NP/PA within 12 months).</p>
+            <p>&bull; <strong>Insurance Card:</strong> Attach a photocopy of both sides of your medical insurance card.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // Actions
+    function updateSec(sec, key, val) {
+      state[sec][key] = val;
+      saveState();
+    }
+
+    function toggleHistory(id) {
+      if (!state.partB1.historyYes) state.partB1.historyYes = {};
+      state.partB1.historyYes[id] = !state.partB1.historyYes[id];
+      saveState();
+      renderStepContent();
+    }
+
+    function updateVaccine(id, val) {
+      if (!state.partB2.vaccines) state.partB2.vaccines = {};
+      state.partB2.vaccines[id] = val;
+      saveState();
+    }
+
+    function addMed() {
+      const name = (document.getElementById('m-name').value || '').trim();
+      const dose = (document.getElementById('m-dose').value || '').trim();
+      const freq = (document.getElementById('m-freq').value || '').trim();
+      const reason = (document.getElementById('m-reason').value || '').trim();
+      if (!name) return showToast('Enter medication name');
+      state.partB2.meds.push({ id: 'm_' + Date.now(), name, dose, freq, reason });
+      saveState();
+      renderStepContent();
+      showToast('Medication added');
+    }
+
+    function removeMed(id) {
+      state.partB2.meds = state.partB2.meds.filter(m => m.id !== id);
+      saveState();
+      renderStepContent();
+    }
+
+    function goToStep(id) {
+      state.currentStep = id;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevStep() { if (state.currentStep > 0) goToStep(state.currentStep - 1); }
+    function nextStep() { if (state.currentStep < STEPS.length - 1) goToStep(state.currentStep + 1); }
+
+    function loadDemoForm() {
+      state = demoState();
+      saveState();
+      renderAll();
+      showToast('Demo AHMR Parts A & B loaded');
+    }
+
+    let _resetArmed = false;
+    function resetForm() {
+      if (!_resetArmed) {
+        _resetArmed = true;
+        showToast('Tap Reset again within 4s to clear');
+        setTimeout(() => { _resetArmed = false; }, 4000);
+        return;
+      }
+      _resetArmed = false;
+      state = defaultState();
+      saveState();
+      renderAll();
+      showToast('Started blank AHMR form');
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const slug = (state.partA.fullName || 'scoutmed-ab').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      a.href = url;
+      a.download = `${slug}-ahmr-ab-backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup file saved');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state = { ...defaultState(), ...parsed };
+          saveState();
+          renderAll();
+          showToast('AHMR data restored');
+        } catch {
+          showToast('Invalid ScoutMed AB JSON backup');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openInstallModal() { document.getElementById('install-modal').classList.remove('hidden'); }
+    function closeInstallModal() { document.getElementById('install-modal').classList.add('hidden'); }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    async function generateAhmrPDF() {
+      try {
+        const { PDFDocument, StandardFonts, rgb } = PDFLib;
+        const pdfDoc = await PDFDocument.create();
+        const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+        const fontReg = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+        const a = state.partA;
+        const b1 = state.partB1;
+        const b2 = state.partB2;
+
+        let page = pdfDoc.addPage([612, 792]);
+        let y = 748;
+        const left = 44;
+        const right = 568;
+
+        const ensureSpace = (needed) => {
+          if (y - needed < 48) {
+            page = pdfDoc.addPage([612, 792]);
+            y = 748;
+          }
+        };
+
+        const sec = (title) => {
+          ensureSpace(28);
+          page.drawRectangle({ x: left, y: y - 4, width: right - left, height: 18, color: rgb(0.05, 0.14, 0.25) });
+          page.drawText(title, { x: left + 6, y: y + 1, size: 10, font: fontBold, color: rgb(1, 1, 1) });
+          y -= 22;
+        };
+
+        // Banner
+        page.drawRectangle({ x: 0, y: 734, width: 612, height: 58, color: rgb(0.05, 0.14, 0.25) });
+        page.drawText('SCOUTING AMERICA AHMR PARTS A & B — PREP WORKSHEET', { x: left, y: 760, size: 14, font: fontBold, color: rgb(1, 1, 1) });
+        page.drawText(`Participant: ${a.fullName || '—'}  |  DOB: ${a.dob || '—'}  |  Unit: ${a.unit || '—'}`, { x: left, y: 742, size: 9.5, font: fontReg, color: rgb(0.96, 0.8, 0.35) });
+        y = 710;
+
+        sec('PART A: INFORMED CONSENT & AUTHORIZATION');
+        page.drawText(`Role: ${a.role}   |   Council: ${a.council || '—'}   |   Expedition/Crew: ${a.expeditionNo || 'N/A'}`, { x: left, y, size: 9, font: fontReg }); y -= 14;
+        page.drawText(`Restrictions: ${a.restrictionsNone ? 'None' : (a.restrictionsText || 'Listed')}   |   BB Device Permission: ${a.bbPermission.toUpperCase()}`, { x: left, y, size: 9, font: fontReg }); y -= 14;
+        page.drawText(`Authorized Pickup Adults: ${(a.authorizedAdults || '—').slice(0, 88)}`, { x: left, y, size: 9, font: fontReg }); y -= 14;
+        page.drawText(`NOT Authorized Adults: ${(a.notAuthorizedAdults || 'None').slice(0, 88)}`, { x: left, y, size: 9, font: fontReg }); y -= 18;
+
+        sec('PART B1: GENERAL INFO, ICE CONTACTS & INSURANCE');
+        page.drawText(`Address: ${b1.address || '—'}, ${b1.cityStateZip || ''}   |   Phone: ${b1.phone || '—'}`, { x: left, y, size: 9, font: fontReg }); y -= 14;
+        page.drawText(`ICE 1: ${b1.ice1Name || '—'} (${b1.ice1Rel || '—'}) — ${b1.ice1Phone || '—'}`, { x: left, y, size: 9, font: fontBold }); y -= 14;
+        page.drawText(`ICE 2: ${b1.ice2Name || '—'} (${b1.ice2Rel || '—'}) — ${b1.ice2Phone || '—'}`, { x: left, y, size: 9, font: fontReg }); y -= 14;
+        page.drawText(`Insurance: ${b1.insCompany || '—'}   |   Policy/ID: ${b1.insPolicy || '—'}   |   Group: ${b1.insGroup || '—'}`, { x: left, y, size: 9, font: fontReg }); y -= 18;
+
+        sec('PART B1: HEALTH HISTORY ("YES" ITEMS & EXPLANATIONS)');
+        const yesItems = HEALTH_CONDITIONS.filter(c => (b1.historyYes || {})[c.id]);
+        if (yesItems.length) {
+          yesItems.forEach(c => { ensureSpace(14); page.drawText(`• YES: ${c.label}`, { x: left + 4, y, size: 9, font: fontBold }); y -= 13; });
+        } else {
+          page.drawText('All Health History items marked NO.', { x: left, y, size: 9, font: fontReg }); y -= 13;
+        }
+        if (b1.historyExplain) { ensureSpace(16); page.drawText(`Explanation: ${b1.historyExplain.slice(0, 95)}`, { x: left, y, size: 9, font: fontReg }); y -= 14; }
+        page.drawText(`Surgeries / Hospitalizations: ${(b1.surgeries || 'None').slice(0, 85)}`, { x: left, y, size: 9, font: fontReg }); y -= 18;
+
+        sec('PART B2: ALLERGIES, MEDICATIONS & IMMUNIZATIONS');
+        page.drawText(`Allergies — Meds: ${b2.allergyMeds || 'None'} | Food: ${b2.allergyFood || 'None'} | Env: ${b2.allergyEnv || 'None'}`, { x: left, y, size: 9, font: fontBold }); y -= 14;
+        if (b2.noMeds) {
+          page.drawText('Medications: No medications routinely taken.', { x: left, y, size: 9, font: fontReg }); y -= 14;
+        } else if (b2.meds.length) {
+          b2.meds.forEach(m => { ensureSpace(14); page.drawText(`• Med: ${m.name} — ${m.dose} (${m.freq}) [${m.reason || ''}]`, { x: left + 4, y, size: 9, font: fontReg }); y -= 13; });
+        }
+        page.drawText(`OTC Auth: ${b2.otcAuthorized ? 'YES' : 'NO'} | Exceptions: ${(b2.otcExceptions || 'None').slice(0, 68)}`, { x: left, y, size: 9, font: fontReg }); y -= 14;
+        const vLine = IMMUNIZATIONS.map(v => `${v.id.toUpperCase()}: ${(b2.vaccines || {})[v.id] || '—'}`).join('  |  ');
+        page.drawText(`Immunizations: ${vLine}`, { x: left, y, size: 8.5, font: fontReg }); y -= 18;
+
+        page.drawText('Note: Transfer or attach alongside unaltered official Scouting America Form 680-001 with wet/ink signatures.', { x: left, y: 42, size: 8, font: fontReg, color: rgb(0.4, 0.4, 0.4) });
+
+        const pdfBytes = await pdfDoc.save();
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const fileName = `${(a.fullName || 'scoutmed-ab').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-ahmr-ab-prep.pdf`;
+        const file = new File([blob], fileName, { type: 'application/pdf' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: 'ScoutMed AB Prep PDF' });
+            showToast('PDF shared');
+            return;
+          } catch {}
+        }
+
+        const url = URL.createObjectURL(blob);
+        const win = window.open(url, '_blank');
+        if (!win) {
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = fileName;
+          link.click();
+        }
+        showToast('AHMR Prep PDF ready');
+      } catch (err) {
+        showToast('PDF error: ' + err.message);
+      }
+    }
+
+    function renderAll() {
+      renderStepTabs();
+      renderKPIs();
+      renderStepContent();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
